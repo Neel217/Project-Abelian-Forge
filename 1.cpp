@@ -48,16 +48,7 @@ struct ExtGCD {
     ll g, x, y;
 };
 ExtGCD ext_gcd(ll a, ll b) {
-    if (a < 0) {
-        ExtGCD ans = ext_gcd(-a, b);
-        ans.x = -ans.x;
-        return ans;
-    }
-    if (b < 0) {
-        ExtGCD ans = ext_gcd(a, -b);
-        ans.y = -ans.y;
-        return ans;
-    }
+    
 
 }
 

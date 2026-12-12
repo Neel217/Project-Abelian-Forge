@@ -2,12 +2,15 @@ import math
 
 # Q2
 # Divide Function Returns list of quotient and remainder(a)
-def divide(a, b):
+def divide(a, b, flag = False):
+    if b == 0:
+        raise ValueError("Denominator cannot be zero.")
     x = abs(a)
     y = abs(b)
     q = x // y
     r = x % y
-    print(f"{a} = {b} * {q} + {r}")
+    if flag:
+        print(f"{x} = {y} * {q} + {r}")
     return [q, r]
 
 # Euclid's GCD Algorithm
@@ -37,7 +40,7 @@ def euclid_gcd(a, b):
 # ext_gcd function to return gcd(a,b),x1,y1 where ax1 + by1 = gcd
 def ext_gcd(a, b):
     if a == 0 and b == 0:
-      return 0, 0, 0
+      return [ 0, 0, 0,0]
     r1 = abs(a)
     r2 = abs(b)
    #initial coefficients for two remainders
@@ -45,15 +48,17 @@ def ext_gcd(a, b):
     y1 = 0
     x2 = 0
     y2 = 1 if b >= 0 else -1
+    steps = 0
     #repeating loop until remainder is zero
     while r2 != 0:
         div = divide(r1, r2)
-        q = div[0]             #quotient 
-        r = div[1]             #remainder
-
+        q = div[0] #quotient 
+        r = div[1] #remainder
+        steps += 1 # incrementing steps for each iteration
         x = x1 - q*x2
         y = y1 - q*y2
-         #implementing euclid's algorithm and updating remainders and coefficients for next step
+        
+        #implementing euclid's algorithm and updating remainders and coefficients for next step
         r1 = r2
         r2 = r  
         x1 = x2
@@ -62,11 +67,7 @@ def ext_gcd(a, b):
         y2 = y
 
     gcd = r1
-    return gcd, x1, y1
-
-
-
-
+    return [gcd, x1, y1, steps]
 
 # Implementing function Print_table  
 def print_table(a, b):
@@ -104,7 +105,7 @@ def print_table(a, b):
 
 #  a new function solve to determine equation is solvable or not
 def solve(a, b, c):
-    gcd, x, y = ext_gcd(a, b)
+    gcd, x, y, _ = ext_gcd(a, b)
     
     if gcd == 0 or c % gcd != 0:   #condition for no solution
         print("No solution")
@@ -125,7 +126,7 @@ def mod_inverse(a, n):
         When Gcd(a, n) = 1, then the modular inverse of a mod n exists because it satisfies the condition of Bezout's identity ax + by = 1
         If gcd(a,n) > 1, then the modular inverse does not exist because it violates the condition of Bezout's identity ax + by = 1
     '''
-    gcd, x, y = ext_gcd(a, n) # fetched from ext_gcd function
+    gcd, x, y, steps = ext_gcd(a, n) # fetched from ext_gcd function
     if n < 2:
         raise ValueError("Modulus n must be at least 2.")
     
@@ -133,3 +134,71 @@ def mod_inverse(a, n):
         return None  # Modular inverse does not exist
 
     return x % n  # Ensure the result is positive [0, ....., n-1]
+
+# program that lists every invertible residue modulo 36 together with its inverse. 
+def phi_euler(n): # euler totient function
+    result = n
+    p = 2
+    temp = n
+    while p * p <= temp:
+        if temp % p == 0:
+            # 1. Remove all copies of prime factor p from temp
+            while temp % p == 0:
+                temp //= p
+            # 2. Subtract the 1/p fraction of numbers divisible by p
+            result -= result // p
+        p += 1
+    # 3. Handle any remaining prime factor larger than sqrt(n)
+    if temp > 1:
+        result -= result // temp
+    return result
+
+def verify_inverse(a, n): # Return Boolean value indicating whether the number of invertible residues modulo n is equal to φ(n)
+    inverse = [(a, inv) for a in range(36) if (inv := mod_inverse(a, 36)) is not None] # used list comprehension
+    return len(inverse) == phi_euler(n)
+
+
+# Q5
+# Fermat's Little Theorem
+# We'll use Euler's theorem, as Fermat's theorem is a special case of Euler's theorem when n is prime.
+def mod_pow(b,e,n): # refrence cp-algorithm
+    ct = 0
+    result = 1
+    b = b % n
+    while e > 0:
+        if e & 1 : # If e is odd
+            result = (result * b) % n
+            ct += 1
+        b = (b * b) % n # Square the base
+        ct+=1
+        e >>= 1 # Divide e by 2
+    return [result,ct]
+
+
+def euler_theorem(a, n):
+    if euclid_gcd(a, n)[0] != 1:
+        raise ValueError("a and n must be coprime for Euler's theorem to hold.")
+    phi_n = phi_euler(n)
+    return mod_pow(a, phi_n - 1, n)[0] # a^(φ(n)-1) ≡ a^(-1) (mod n)
+
+def verify_euler_theorem(a, n): # Verify Euler's theorem
+    if euclid_gcd(a, n)[0] != 1:
+        raise ValueError("a and n must be coprime for Euler's theorem to hold.")
+    inverse = mod_inverse(a, n) # fetching modular inverse from Q4
+    euler_result = euler_theorem(a, n) # fetching result from euler_theorem function
+    return inverse == euler_result # returns boolean value indicating whether the modular inverse is equal to a^(φ(n)-1) mod n
+
+def compare(a, n): # Compare the number of steps taken
+    if euclid_gcd(a, n)[0] != 1:
+        raise ValueError("a and n must be coprime for comparison.")
+    steps_ext_gcd = ext_gcd(a, n)[3] # fetching steps from ext_gcd function
+    phi_n = phi_euler(n)
+    steps_euler = mod_pow(a, phi_n - 1, n)[1] # fetching steps from mod_pow function
+    if steps_ext_gcd < steps_euler:
+        return "Extended Euclidean Algorithm is more efficient."
+    elif steps_ext_gcd > steps_euler:
+        return "Euler's Theorem is more efficient."
+    else:
+        return "Both methods take the same number of steps."
+# Couldn't implement E part of Q5
+

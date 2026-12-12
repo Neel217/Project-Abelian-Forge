@@ -1,5 +1,4 @@
 import math
-from turtle import st
 
 # Q2
 # Divide Function Returns list of quotient and remainder(a)

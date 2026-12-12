@@ -33,3 +33,33 @@ def euclid_gcd(a, b):
 
 
 # Q3
+
+# Extended Euclid's Algorithm
+def ext_gcd(a, b):
+
+    if a == 0 and b == 0:
+        return [0, 0, 0]
+
+    r0 = abs(a)
+    r1 = abs(b)
+
+    x0, x1 = 1, 0
+    y0, y1 = 0, 1
+
+    while r1 != 0:
+
+        div = divide(r0, r1)
+        q = div[0]
+        r = div[1]
+
+        r0, r1 = r1, r
+        x0, x1 = x1, x0 - q * x1
+        y0, y1 = y1, y0 - q * y1
+
+    if a < 0:
+        x0 = -x0
+
+    if b < 0:
+        y0 = -y0
+
+    return [r0, x0, y0]

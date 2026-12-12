@@ -81,5 +81,3 @@ def mod_inverse(a, n):
         return None  # Modular inverse does not exist
 
     return x % n  # Ensure the result is positive [0, ....., n-1]
-
-print(mod_inverse(7, 40))  # Example usage

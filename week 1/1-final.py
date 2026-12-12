@@ -63,3 +63,23 @@ def ext_gcd(a, b):
         y0 = -y0
 
     return [r0, x0, y0]
+
+
+# Q4
+# Modular Inverse Function
+def mod_inverse(a, n):
+    ''' 
+        Suppose both x and y are in [0, 1, 2, ..., n-1] satisfy ax ≡ 1(mod n) and ay ≡ 1(mod n). Then we have ax ≡ ay (mod n) => a(x-y) ≡ 0 (mod n) => n | a(x-y) -> x = y
+        When Gcd(a, n) = 1, then the modular inverse of a mod n exists because it satisfies the condition of Bezout's identity ax + by = 1
+        If gcd(a,n) > 1, then the modular inverse does not exist because it violates the condition of Bezout's identity ax + by = 1
+    '''
+    gcd, x, y = ext_gcd(a, n) # fetched from ext_gcd function
+    if n < 2:
+        raise ValueError("Modulus n must be at least 2.")
+    
+    if gcd != 1:
+        return None  # Modular inverse does not exist
+
+    return x % n  # Ensure the result is positive [0, ....., n-1]
+
+print(mod_inverse(7, 40))  # Example usage

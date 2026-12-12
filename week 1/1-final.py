@@ -142,13 +142,12 @@ def phi_euler(n): # euler totient function
     temp = n
     while p * p <= temp:
         if temp % p == 0:
-            # 1. Remove all copies of prime factor p from temp
             while temp % p == 0:
                 temp //= p
-            # 2. Subtract the 1/p fraction of numbers divisible by p
+                
             result -= result // p
         p += 1
-    # 3. Handle any remaining prime factor larger than sqrt(n)
+    # Handle any remaining prime factor larger than sqrt(n)
     if temp > 1:
         result -= result // temp
     return result

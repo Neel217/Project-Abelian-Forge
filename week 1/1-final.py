@@ -202,3 +202,23 @@ def compare(a, n): # Compare the number of steps taken
         return "Both methods take the same number of steps."
 # Couldn't implement E part of Q5
 
+# Q8
+#RSA HardCoded values
+def rsa(p, q, e, m):
+    n = p * q
+    phi_n = (p - 1) * (q - 1)
+
+    # Calculate d, the modular inverse of e mod phi(n)
+    d = mod_inverse(e, phi_n)
+    if d is None:
+        raise ValueError("Modular inverse does not exist. Choose a different e.")
+
+    # Encrypt the message m
+    c = mod_pow(m, e, n)[0]
+
+    # Decrypt the ciphertext c
+    decrypted_m = mod_pow(c, d, n)[0]
+
+    return [c, decrypted_m]
+
+print(rsa(13, 19, 5, 8))

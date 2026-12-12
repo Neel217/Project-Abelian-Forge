@@ -1,5 +1,3 @@
-import math
-
 # Q2
 # Divide Function Returns list of quotient and remainder(a)
 def divide(a, b, flag = False):

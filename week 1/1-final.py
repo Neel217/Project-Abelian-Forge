@@ -210,7 +210,7 @@ def rsa(p, q, e, m):
     # Calculate d, the modular inverse of e mod phi(n)
     d = mod_inverse(e, phi_n)
     if d is None:
-        raise ValueError("Modular inverse does not exist. Choose a different e.")
+        raise ValueError("Modular inverse does not exist")
 
     # Encrypt the message m
     c = mod_pow(m, e, n)[0]

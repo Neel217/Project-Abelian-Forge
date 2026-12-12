@@ -34,35 +34,87 @@ def euclid_gcd(a, b):
 
 # Q3
 
-# Extended Euclid's Algorithm
+# ext_gcd function to return gcd(a,b),x1,y1 where ax1 + by1 = gcd
 def ext_gcd(a, b):
-
     if a == 0 and b == 0:
-        return [0, 0, 0]
+      return 0, 0, 0
+    r1 = abs(a)
+    r2 = abs(b)
+   #initial coefficients for two remainders
+    x1 = 1 if a >= 0 else -1
+    y1 = 0
+    x2 = 0
+    y2 = 1 if b >= 0 else -1
+    #repeating loop until remainder is zero
+    while r2 != 0:
+        div = divide(r1, r2)
+        q = div[0]             #quotient 
+        r = div[1]             #remainder
 
-    r0 = abs(a)
-    r1 = abs(b)
+        x = x1 - q*x2
+        y = y1 - q*y2
+         #implementing euclid's algorithm and updating remainders and coefficients for next step
+        r1 = r2
+        r2 = r  
+        x1 = x2
+        x2 = x
+        y1 = y2
+        y2 = y
 
-    x0, x1 = 1, 0
-    y0, y1 = 0, 1
+    gcd = r1
+    return gcd, x1, y1
 
-    while r1 != 0:
 
-        div = divide(r0, r1)
+
+
+
+# Implementing function Print_table  
+def print_table(a, b):
+    r1 = abs(a)
+    r2 = abs(b)
+
+    x1 = 1 if a >= 0 else -1
+    y1 = 0
+    x2 = 0
+    y2 = 1 if b >= 0 else -1
+
+    i = 1 #index number 
+    print("i\tq\tr\tx\ty") #headings of the table 
+
+    while r2 != 0:
+        div = divide(r1, r2)
         q = div[0]
         r = div[1]
 
-        r0, r1 = r1, r
-        x0, x1 = x1, x0 - q * x1
-        y0, y1 = y1, y0 - q * y1
+        x = x1 - q*x2
+        y = y1 - q*y2
 
-    if a < 0:
-        x0 = -x0
+        assert a*x + b*y == r     # check whether coefficients give correct remainder 
 
-    if b < 0:
-        y0 = -y0
+        print(i, "\t", q, "\t", r, "\t", x, "\t", y)
+       # changing values for computing  q,r,x,y  of next step
+        r1 = r2
+        r2 = r
+        x1 = x2
+        x2 = x
+        y1 = y2
+        y2 = y
 
-    return [r0, x0, y0]
+        i += 1      # updating index number 
+
+#  a new function solve to determine equation is solvable or not
+def solve(a, b, c):
+    gcd, x, y = ext_gcd(a, b)
+    
+    if gcd == 0 or c % gcd != 0:   #condition for no solution
+        print("No solution")
+    else:
+        k = c // gcd
+        x0 = k*x
+        y0 = k*y
+        #printing the general solution for solvable equation
+        print("x =", x0, "+", b//gcd, "t")
+        print("y =", y0, "-", a//gcd, "t")
 
 
 # Q4

@@ -123,8 +123,8 @@ def solve(a, b, c):
 def mod_inverse(a, n):
     ''' 
         Suppose both x and y are in [0, 1, 2, ..., n-1] satisfy ax ≡ 1(mod n) and ay ≡ 1(mod n). Then we have ax ≡ ay (mod n) => a(x-y) ≡ 0 (mod n) => n | a(x-y) -> x = y
-        When Gcd(a, n) = 1, then the modular inverse of a mod n exists because it satisfies the condition of Bezout's identity ax + by = 1
-        If gcd(a,n) > 1, then the modular inverse does not exist because it violates the condition of Bezout's identity ax + by = 1
+        When Gcd(a, n) = 1, then the modular inverse of a mod n exists because it satisfies the condition of Bezout's identity ax + ny = 1
+        If gcd(a,n) > 1, then the modular inverse does not exist because it violates the condition of Bezout's identity ax + ny = 1
     '''
     gcd, x, y, steps = ext_gcd(a, n) # fetched from ext_gcd function
     if n < 2:
@@ -144,7 +144,7 @@ def phi_euler(n): # euler totient function
         if temp % p == 0:
             while temp % p == 0:
                 temp //= p
-                
+
             result -= result // p
         p += 1
     # Handle any remaining prime factor larger than sqrt(n)

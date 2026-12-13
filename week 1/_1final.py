@@ -195,7 +195,6 @@ def mod_pow(b,e,n): # refrence cp-algorithm
         e >>= 1 # Divide e by 2
     return [result,ct]
 
-
 def euler_theorem(a, n):
     if euclid_gcd(a, n)[0] != 1:
         raise ValueError("a and n must be coprime for Euler's theorem to hold.")
@@ -222,6 +221,37 @@ def compare(a, n): # Compare the number of steps taken
     else:
         return "Both methods take the same number of steps."
 # Couldn't implement E part of Q5
+
+
+# Q6 (f)
+def solve_linear_congruence(a, b, n):
+    result = euclid_gcd(a, n)
+    d = result[0]
+
+    if b % d != 0:
+        return []
+
+    a1 = a // d
+    b1 = b // d
+    n1 = n // d
+
+    if n1 == 1:
+        return list(range(n))
+
+    x0 = mod_inverse(a1, n1)* b1 % n1
+
+    solutions = []
+
+    for k in range(d):
+        x = (x0 + k * n1) % n
+        solutions.append(x)
+
+    return solutions
+
+print("For 6.(a), solutions=", solve_linear_congruence(14,30,100))
+print("For 6.(b), solutions=", solve_linear_congruence(12,7,18))
+print("For 6.(c), solutions=", solve_linear_congruence(35,14,91))
+print("Hence verified.")
 
 # Q8
 #RSA HardCoded values

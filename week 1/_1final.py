@@ -3,16 +3,38 @@
 def divide(a, b, flag = False):
     if b == 0:
         raise ValueError("Denominator cannot be zero.")
-    x = abs(a)
-    y = abs(b)
-    q = x // y
-    r = x % y
+    A = abs(a)
+    B = abs(b)
+
+    # Step 1: unsigned division A = B*qa + ra with 0 <= ra < B
+    # (binary long division: only +, -, comparisons; no % or //)
+    powers = []                      # pairs (B*2^i, 2^i) with B*2^i <= A
+    m, p = B, 1
+    while m <= A:
+        powers.append((m, p))
+        m, p = m + m, p + p
+    qa, ra = 0, A
+    for m, p in reversed(powers):    # largest multiple first
+        if ra >= m:
+            ra -= m
+            qa += p
+
+    # Step 2: fix signs so that a = b*q + r with 0 <= r < |b|
+    if a >= 0:
+        q, r = (qa, ra) if b > 0 else (-qa, ra)
+    elif ra == 0:                    # a < 0 and |b| divides a exactly
+        q, r = (-qa, 0) if b > 0 else (qa, 0)
+    else:                            # a < 0, nonzero remainder: borrow one |b|
+        r = B - ra
+        q = -(qa + 1) if b > 0 else (qa + 1)
+
     if flag:
-        print(f"{x} = {y} * {q} + {r}")
+        print(f"{a} = {b} * {q} + {r}")
     return [q, r]
 
+
+
 # Euclid's GCD Algorithm
-# 
 def euclid_gcd(a, b):
     if a == 0 and b == 0:
         return [0, 0, 0]
@@ -221,3 +243,39 @@ def rsa(p, q, e, m):
     return [c, decrypted_m]
 
 print(rsa(13, 19, 5, 8))
+
+#BONUS Q2
+#PART 1 - Verify (c) with your program from Question 2 for k = 2,3,...,40.
+# Fibonacci numbers F[0..42]   (F[0] = 0, F[1] = 1)
+F = [0, 1]
+while len(F) < 43:
+    F.append(F[-1] + F[-2])
+
+print(" k      a=F(k+1)      b=F(k+2)   gcd   steps   steps == k ?")
+all_ok = True
+for k in range(2, 41):
+    a, b = F[k+1], F[k+2]
+    g, steps, _ = euclid_gcd(a, b)           # Q2 program
+    g2, steps2, _ = euclid_gcd(b, a)         # opposite order
+    ok = (g == 1 and steps == k and (g2, steps2) == (g, steps))
+    all_ok = all_ok and ok
+    print(f"{k:2d} {a:13d} {b:13d} {g:5d} {steps:7d}   {ok}")
+
+#PART 2 - Does your count for (987,610) in Question 2(d) match?
+def print_chain(a, b):
+    a, b = abs(a), abs(b)
+    if a < b:
+        a, b = b, a
+    while b != 0:
+        q, r = divide(a, b, flag=True)       # Q2 divide, prints x = y * q + r
+        a, b = b, r
+
+print_chain(987, 610)
+g, steps, _ = euclid_gcd(987, 610)
+print("\ngcd =", g, "  steps reported by euclid_gcd =", steps)
+
+k = F.index(610) - 1                         # 610 = F(k+1)
+print(f"610 = F({k+1}) = {F[k+1]},  987 = F({k+2}) = {F[k+2]}   =>  k = {k}")
+print("count matches k:", steps == k)
+
+print("\nsteps == k for every k = 2..40:", all_ok)
